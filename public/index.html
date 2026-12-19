@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Pulpy Visual — визуальный клиент для Minecraft</title>
+<meta name="claude:search" content="Сайт и магазин визуального мода Pulpy Visual для Minecraft Fabric 1.21.4–1.21.11. Лендинг с преимуществами, список функций, покупка подписки за 100 ₽ в месяц, регистрация и личный кабинет. Чёрно-белый стиль с сакурой, похож на сайт лаунчера или клиента.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#070707;--panel:#111;--panel2:#171717;--line:#2a2a2a;--text:#f2f2f2;--mut:#9a9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}
+#petals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(7,7,7,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{font-weight:800;letter-spacing:.18em;font-size:15px}
+nav{display:flex;align-items:center;gap:6px}
+nav a.l{padding:8px 12px;color:var(--mut);border-radius:8px;font-size:14px}
+nav a.l:hover{color:#fff;background:#1a1a1a}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 14px/1 inherit;font-family:inherit;padding:12px 20px;border-radius:10px;color:#080808;background:linear-gradient(110deg,#fff 0%,#c9c9c9 30%,#fff 50%,#8f8f8f 75%,#fff 100%);background-size:300% 100%;animation:shine 7s linear infinite;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(255,255,255,.18)}
+.btn.dark{color:#eee;background:#1c1c1c;border:1px solid #333;animation:none}
+.btn.dark:hover{background:#262626;box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+@keyframes shine{to{background-position:-300% 0}}
+.hero{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);display:flex;align-items:center;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:30px;align-items:center;width:100%}
+.hero h1{font-size:clamp(38px,6vw,64px);margin:0 0 14px;letter-spacing:-.02em}
+.hero p{font-size:19px;color:#cfcfcf;max-width:520px;margin:0 0 28px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;letter-spacing:.14em;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin-bottom:18px}
+.vis{position:relative;min-height:380px}
+.vis svg.branch{position:absolute;right:-30px;top:-40px;width:105%;opacity:.95}
+.mock{position:relative;margin:70px auto 0;max-width:330px;background:rgba(15,15,15,.72);backdrop-filter:blur(6px);border:1px solid #3a3a3a;border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mock b{display:block;text-align:center;letter-spacing:.3em;font-size:12px;margin-bottom:12px}
+.mr{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border:1px solid #2e2e2e;border-radius:8px;padding:9px 12px;margin-top:7px;font-size:13px}
+.tg{width:30px;height:14px;border-radius:4px;background:#333;position:relative}
+.tg::after{content:"";position:absolute;top:2px;left:3px;width:9px;height:10px;background:#999}
+.tg.on{background:#fff}.tg.on::after{left:18px;background:#000}
+section{padding:80px 0}
+h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 30px}
+.adv{display:grid;grid-template-columns:1fr 1.4fr;gap:28px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:#555;transform:translateY(-2px)}
+.card h3{margin:0 0 8px;font-size:16px}.card p{margin:0;color:var(--mut);font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.chip b{display:block;font-size:14px}.chip span{color:var(--mut);font-size:13px}
+.video{aspect-ratio:16/9;border:1px dashed #3a3a3a;border-radius:14px;display:grid;place-items:center;color:var(--mut);background:linear-gradient(135deg,#0d0d0d,#161616)}
+.shop{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.best{border-color:#8a8a8a}.badge{display:inline-block;font-size:11px;letter-spacing:.1em;background:#fff;color:#000;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.prod{width:min(340px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.pimg{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;text-align:center;font-size:26px;font-weight:700;background:radial-gradient(circle at 30% 20%,#2b2b2b,#0b0b0b 70%);border:1px solid #262626;margin-bottom:14px;line-height:1.2}
+.pimg small{display:block;font-size:14px;color:var(--mut);font-weight:500;margin-top:6px}
+.prod .btn{width:100%;justify-content:center;margin-top:14px}
+.price{color:var(--mut);margin-top:4px}.price b{color:#fff;font-size:20px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.box{width:min(400px,100%);background:#0e0e0e;border:1px solid #3a3a3a;border-radius:16px;padding:22px;position:relative}
+.box h3{margin:0 0 4px;font-size:20px}.box .x{position:absolute;right:12px;top:10px;background:none;border:0;color:#888;font-size:22px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;padding:9px;border-radius:8px;background:#161616;border:1px solid #2c2c2c;color:var(--mut);cursor:pointer;font:inherit}
+.tabs button.on{background:#fff;color:#000;font-weight:600}
+input{width:100%;background:#151515;border:1px solid #2f2f2f;color:#fff;border-radius:9px;padding:11px 12px;font:inherit;margin-top:8px}
+input:focus{outline:none;border-color:#aaa}
+.msg{font-size:13px;color:#d6d6d6;min-height:18px;margin:10px 0 0}
+.box .btn{width:100%;justify-content:center;margin-top:12px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px solid #222;padding:9px 0;font-size:14px}.kv span{color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+@media(max-width:860px){.hero .wrap,.adv{grid-template-columns:1fr}.vis{min-height:300px}.cards{grid-template-columns:1fr}nav a.l.h{display:none}}
+@media(prefers-reduced-motion:reduce){.btn{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="petals"></canvas>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="fl" viewBox="-20 -20 40 40">
+<g fill="#f1f1f1" stroke="#8a8a8a" stroke-width="1">
+<ellipse cx="0" cy="-9" rx="6" ry="9"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" transform="rotate(288)"/></g>
+<circle r="3" fill="#222"/></symbol></defs></svg>
+
+<header><div class="wrap">
+<a class="logo" href="#top">PULPY VISUAL</a>
+<nav>
+<a class="l h" href="#about">Функции</a>
+<a class="l" data-discord href="#">Discord</a>
+<a class="l" href="#shop">Купить</a>
+<button class="btn" id="authBtn">Авторизация</button>
+</nav></div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+<div>
+<span class="tag">FABRIC · 1.21.4 – 1.21.11</span>
+<h1>О нас</h1>
+<p>Мы предоставляем вам лучший визуальный клиент для комфортной игры, который даст вам наилучшие впечатления от игры.</p>
+<div class="row"><a class="btn" href="#shop">Купить</a><a class="btn dark" href="#about">Подробнее →</a></div>
+</div>
+<div class="vis">
+<svg class="branch" viewBox="0 0 600 460" fill="none" aria-hidden="true">
+<g stroke="#6f6f6f" stroke-linecap="round"><path d="M610 30C500 60 420 110 350 190S160 300 30 330" stroke-width="7"/><path d="M420 105C400 70 380 55 350 48" stroke-width="3"/><path d="M350 190C330 150 320 135 290 125" stroke-width="3"/><path d="M250 255C240 295 225 320 200 340" stroke-width="3"/><path d="M500 70C520 110 515 135 495 155" stroke-width="3"/></g>
+<use href="#fl" x="320" y="22" width="58" height="58"/><use href="#fl" x="260" y="95" width="52" height="52"/><use href="#fl" x="395" y="80" width="46" height="46"/><use href="#fl" x="470" y="140" width="50" height="50"/><use href="#fl" x="175" y="320" width="54" height="54"/><use href="#fl" x="20" y="305" width="46" height="46"/><use href="#fl" x="300" y="160" width="44" height="44"/><use href="#fl" x="540" y="25" width="46" height="46"/>
+</svg>
+<div class="mock"><b>PULPY VISUAL</b>
+<div class="mr">Animations<i class="tg on"></i></div>
+<div class="mr">Target ESP<i class="tg on"></i></div>
+<div class="mr">China Hat<i class="tg"></i></div>
+<div class="mr">Nimbus<i class="tg on"></i></div>
+<div class="mr">Freelook<i class="tg"></i></div></div>
+</div></div></div>
+
+<section id="about"><div class="wrap adv">
+<div><h2>Наши преимущества</h2><p class="sub">Кратко о том, что вы гарантированно получите после покупки Pulpy Visual.</p></div>
+<div class="cards">
+<div class="card"><h3>Красивый внешний вид</h3><p>Много визуальных функций, которые сделают игру красочнее. Меню в чёрно-белом стиле с сакурой.</p></div>
+<div class="card"><h3>Настраиваемость</h3><p>Включайте только то, что нужно: цвета, режимы обводки и радужные эффекты настраиваются в меню.</p></div>
+<div class="card"><h3>Оптимизация</h3><p>Мод лёгкий и не нагружает систему, поэтому подходит и для слабых компьютеров.</p></div>
+<div class="card"><h3>Частые обновления</h3><p>Мы добавляем новые функции и улучшаем существующие под версии 1.21.4 – 1.21.11.</p></div>
+<div class="card"><h3>Поддержка</h3><p>Поможем с установкой и ответим на любой вопрос по моду.</p></div>
+</div></div></section>
+
+<section><div class="wrap"><h2>Функции</h2><p class="sub">Всё, что входит в подписку.</p>
+<div class="chips" id="chips"></div></div></section>
+
+<section><div class="wrap"><h2>Видеообзор</h2><p class="sub">Небольшой геймплей с Pulpy Visual.</p>
+<div class="video">Видео скоро появится</div></div></section>
+
+<section id="shop"><div class="wrap" style="text-align:center"><h2>Наши услуги</h2><p class="sub">Версии 1.21.4 – 1.21.11. Выбери подходящий вариант.</p>
+<div class="shop">
+<div class="prod"><div class="pimg"><div>На месяц<small>1.21.4 – 1.21.11</small></div></div><b>Pulpy Visual · 30 дней</b><div class="price">Цена: <b>100 ₽</b></div><button class="btn" data-plan="month" data-title="Pulpy Visual · 30 дней">Оплатить</button></div>
+<div class="prod best"><div class="pimg"><div>Навсегда<small>1.21.4 – 1.21.11</small></div></div><b>Pulpy Visual · навсегда<span class="badge">ВЫГОДНО</span></b><div class="price">Цена: <b>500 ₽</b> единоразово</div><button class="btn" data-plan="lifetime" data-title="Pulpy Visual · навсегда">Оплатить</button></div>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Pulpy Visual · <a data-discord href="#" style="text-decoration:underline">Наш Discord</a> · Проект не связан с Mojang и Microsoft. Minecraft — товарный знак Mojang AB.</div></footer>
+
+<div class="modal" id="mAuth"><div class="box"><button class="x" data-close>×</button>
+<h3 id="aTitle">Авторизация</h3>
+<div class="tabs"><button id="tLogin" class="on">Вход</button><button id="tReg">Регистрация</button></div>
+<input id="fName" placeholder="Ник" autocomplete="username">
+<input id="fMail" placeholder="Email" type="email" autocomplete="email" style="display:none">
+<input id="fPass" placeholder="Пароль" type="password" autocomplete="current-password">
+<div class="msg" id="aMsg"></div>
+<button class="btn" id="aGo">Войти</button></div></div>
+
+<div class="modal" id="mAcc"><div class="box"><button class="x" data-close>×</button>
+<h3>Личный кабинет</h3><p class="sub" style="margin:2px 0 10px">Твой аккаунт Pulpy Visual</p>
+<div class="kv"><span>Ник</span><b id="cName"></b></div>
+<div class="kv"><span>Email</span><b id="cMail"></b></div>
+<div class="kv"><span>Подписка</span><b id="cSub"></b></div>
+<button class="btn" id="cDl">Скачать мод</button>
+<button class="btn dark" id="cOut">Выйти</button></div></div>
+
+<div class="modal" id="mPay"><div class="box"><button class="x" data-close>×</button>
+<h3>Оплата</h3><p class="sub" id="pPlan" style="margin:2px 0 10px"></p>
+<div class="msg" id="pMsg"></div>
+<button class="btn" id="pCard" style="display:none">Оплатить картой</button>
+<button class="btn dark" id="pWallet" style="display:none">Оплатить из кошелька ЮMoney</button>
+<div class="note">Подписка включается автоматически в течение минуты после платежа.</div></div></div>
+
+<script>
+// ===== НАСТРОЙКИ =====
+const DISCORD = "https://discord.gg/2KK3BseTjW";
+// ======================
+const $ = s => document.querySelector(s);
+const FEATURES = [
+  ["Animations", "Плавный хотбар и камера"], ["Block Overlay", "Обводка и заливка блоков"],
+  ["Hit Color", "Цвет врага при ударе"], ["Fullbright", "Яркость в тёмных местах"],
+  ["Target ESP", "Эффект вокруг цели"], ["China Hat", "Китайская шляпа над головой"],
+  ["Jump Circles", "Круги при прыжке"], ["Nimbus", "Ангельский нимб"],
+  ["Freelook", "Осмотр без поворота тела"], ["FPS Counter", "Счётчик FPS"],
+  ["Player Model", "Модель Among Us"], ["Rainbow", "Радужные цвета эффектов"]
+];
+$("#chips").innerHTML = FEATURES.map(f => `<div class="chip"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+document.querySelectorAll("[data-discord]").forEach(a => { a.href = DISCORD; a.target = "_blank"; a.rel = "noopener"; });
+
+async function api(path, body) {
+  try {
+    const r = await fetch("/api/" + path, {
+      method: body === undefined ? "GET" : "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    const d = await r.json().catch(() => ({}));
+    const res = Object.assign({ ok: r.ok }, d);
+    if (!r.ok && !res.error) {
+      res.error = (r.status === 404 || r.status === 405)
+        ? "Сервер сайта не подключён (код " + r.status + "). Папка functions не попала в деплой — открой /api/health для проверки."
+        : "Ошибка сервера (код " + r.status + "). Открой /api/health для проверки настроек.";
+    }
+    return res;
+  } catch (e) { return { ok: false, error: "Нет связи с сервером" }; }
+}
+let user = null, mode = "login", orderUrls = null;
+const subText = u => u.sub.status === "lifetime" ? "Навсегда" : u.sub.status === "active" ? "Активна до " + new Date(u.sub.until).toLocaleDateString("ru-RU") : "Не активна";
+async function refresh() {
+  const r = await api("me");
+  user = r.ok ? r.user : null;
+  $("#authBtn").textContent = user ? user.name : "Авторизация";
+}
+const open = id => $(id).classList.add("open");
+const closeAll = () => document.querySelectorAll(".modal").forEach(m => m.classList.remove("open"));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeAll);
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("mousedown", e => { if (e.target === m) closeAll(); }));
+
+function setMode(m, note) {
+  mode = m;
+  $("#tLogin").classList.toggle("on", m === "login");
+  $("#tReg").classList.toggle("on", m === "reg");
+  $("#fMail").style.display = m === "reg" ? "" : "none";
+  $("#aGo").textContent = m === "reg" ? "Создать аккаунт" : "Войти";
+  $("#aMsg").textContent = note || "";
+}
+$("#tLogin").onclick = () => setMode("login");
+$("#tReg").onclick = () => setMode("reg");
+function openAuth(note) { setMode("login", note); open("#mAuth"); }
+
+$("#aGo").onclick = async () => {
+  const msg = t => $("#aMsg").textContent = t;
+  msg("Подождите…");
+  const r = await api(mode === "reg" ? "register" : "login", { name: $("#fName").value.trim(), email: $("#fMail").value.trim(), password: $("#fPass").value });
+  if (!r.ok) return msg(r.error || "Ошибка");
+  $("#fPass").value = "";
+  await refresh(); closeAll();
+};
+$("#authBtn").onclick = () => {
+  if (!user) return openAuth();
+  $("#cName").textContent = user.name; $("#cMail").textContent = user.email; $("#cSub").textContent = subText(user);
+  $("#cDl").disabled = user.sub.status === "none";
+  open("#mAcc");
+};
+$("#cDl").onclick = () => { location.href = "/api/download"; };
+$("#cOut").onclick = async () => { await api("logout", {}); user = null; $("#authBtn").textContent = "Авторизация"; closeAll(); };
+
+// ===== покупка =====
+document.querySelectorAll("[data-plan]").forEach(b => b.onclick = async () => {
+  if (!user) return openAuth("Сначала войдите или зарегистрируйтесь");
+  $("#pPlan").textContent = b.dataset.title;
+  $("#pCard").style.display = $("#pWallet").style.display = "none";
+  $("#pMsg").textContent = "Создаём заказ…"; open("#mPay");
+  const r = await api("order", { plan: b.dataset.plan });
+  if (!r.ok) return $("#pMsg").textContent = r.error || "Не удалось создать заказ";
+  orderUrls = r;
+  $("#pMsg").textContent = "К оплате: " + r.price + " ₽";
+  $("#pCard").style.display = $("#pWallet").style.display = "";
+});
+$("#pCard").onclick = () => { location.href = orderUrls.urlCard; };
+$("#pWallet").onclick = () => { location.href = orderUrls.urlWallet; };
+
+(async () => {
+  await refresh();
+  if (!/[?&]paid=1/.test(location.search)) return;
+  history.replaceState(null, "", location.pathname);
+  $("#pPlan").textContent = "Оплата";
+  $("#pCard").style.display = $("#pWallet").style.display = "none";
+  $("#pMsg").textContent = "Проверяем платёж…"; open("#mPay");
+  for (let i = 0; i < 30; i++) {
+    await refresh();
+    if (user && user.sub.status !== "none") return $("#pMsg").textContent = "Готово! Подписка активна. Скачать мод можно в личном кабинете.";
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  $("#pMsg").textContent = "Платёж ещё не подтвердился. Обычно это до минуты — обнови страницу позже или напиши в Discord.";
+})();
+
+// ===== сакура =====
+(function () {
+  const c = $("#petals"), g = c.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, P = [];
+  function size() { W = c.width = innerWidth; H = c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  const N = reduce ? 10 : Math.min(46, Math.round(innerWidth / 36));
+  for (let i = 0; i < N; i++) P.push({ x: Math.random() * W, y: Math.random() * H, s: 3 + Math.random() * 5, v: 18 + Math.random() * 34, a: Math.random() * 6.28, r: Math.random() * 6.28, o: .25 + Math.random() * .5 });
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    g.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.y += p.v * dt; p.a += dt * .8; p.r += dt * 1.4; p.x += Math.sin(p.a) * 14 * dt;
+      if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = p.o;
+      g.fillStyle = "#f2f2f2"; g.beginPath(); g.ellipse(0, 0, p.s, p.s * .55, 0, 0, 6.28); g.fill();
+      g.restore();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
