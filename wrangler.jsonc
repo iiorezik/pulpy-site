@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "pulpy-db",
-      "database_id": "ВСТАВЬ-СЮДА-ID-БАЗЫ"
+      "database_id": "bce51abd-c306-454c-a098-f0afc5c7b1de"
     }
   ],
   "keep_vars": true
