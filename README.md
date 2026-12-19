@@ -1,63 +1,8 @@
-# Pulpy Visual — сайт для Cloudflare Pages
+# Pulpy Visual — сайт (Cloudflare Workers)
 
-Структура:
 - `public/index.html` — сайт
-- `functions/api/[[route]].js` — сервер (аккаунты, заказы, оплата ЮMoney, скачивание)
+- `src/worker.js` — сервер (аккаунты, заказы, оплата ЮMoney, скачивание)
+- `wrangler.jsonc` — настройки; в нём нужно вставить ID базы D1
 
-## Шаг 1. Залей проект на GitHub
-Залей папки `public` и `functions` (и этот README) в корень репозитория.
-Папка `functions` должна лежать в корне, рядом с `public`.
-
-## Шаг 2. Создай сайт на Cloudflare Pages
-Workers & Pages → Create → Pages → Connect to Git → выбери репозиторий.
-- Framework preset: None
-- Build command: оставь пустым
-- Build output directory: `public`
-Нажми Save and Deploy. Получишь адрес вида `https://название.pages.dev`.
-
-## Шаг 3. Создай базу данных D1
-Storage & databases → D1 SQL database → Create → имя `pulpy-db`.
-Затем: Workers & Pages → твой проект → Settings → Bindings → Add → D1 database:
-- Variable name: `DB` (именно так, заглавными)
-- D1 database: `pulpy-db`
-Таблицы создаются сами при первом запросе.
-
-## Шаг 4. Подключи кошелёк ЮMoney
-1. Открой https://yoomoney.ru и войди в свой кошелёк. Номер кошелька (14–15 цифр) виден в профиле.
-2. Открой https://yoomoney.ru/transfer/myservices/http-notification
-   - В поле URL вставь: `https://ТВОЙ-САЙТ.pages.dev/api/yoomoney`
-   - Включи «Отправлять HTTP-уведомления».
-   - Нажми «Показать секрет»/«Сгенерировать» и скопируй секрет. Нажми «Готово».
-
-## Шаг 5. Переменные окружения
-Pages → проект → Settings → Variables and Secrets → Add (для Production):
-| Имя | Значение |
-|---|---|
-| `YM_WALLET` | номер кошелька ЮMoney |
-| `YM_SECRET` | секрет из шага 4 (тип Secret) |
-| `SITE_URL` | `https://ТВОЙ-САЙТ.pages.dev` (без слэша на конце) |
-| `DOWNLOAD_URL` | ссылка на скачивание jar-файла мода |
-
-После добавления переменных сделай новый деплой: Deployments → Retry deployment (или любой новый коммит).
-
-## Проверка
-Зарегистрируйся на сайте, нажми «Оплатить» и оплати. Через минуту подписка станет активной,
-кнопка «Скачать мод» в личном кабинете заработает.
-
-## Важно
-- Ссылка `DOWNLOAD_URL` выдаётся только оплатившим, но сама ссылка остаётся рабочей у тех, кому её передали.
-  Для защиты позже можно перенести jar в Cloudflare R2.
-- Пароли хранятся в виде хеша (PBKDF2). Подтверждения email и сброса пароля пока нет.
-- Если оплата картой, ЮMoney удерживает комиссию с получателя — сайт это учитывает и проверяет сумму списания.
-- Налоги с доходов — твоя ответственность.
-
-## Если регистрация или вход выдают ошибку
-Открой в браузере `https://ТВОЙ-САЙТ.pages.dev/api/health` — это проверка настроек.
-- Страница не открылась, 404 или показывает сайт → папка `functions` не попала в деплой.
-  Она должна лежать в корне репозитория рядом с `public` (не внутри неё). Проект должен быть подключён через Git
-  (загрузка одной папки `public` вручную не включает сервер). После исправления сделай новый деплой.
-- `"db_bound": false` → D1 не привязана. Settings → Bindings → Add → D1 database, имя переменной строго `DB`. Потом новый деплой.
-- `"db_ready": false` и есть `db_error` → скопируй текст ошибки и пришли мне.
-- `YM_WALLET`/`YM_SECRET`/`SITE_URL` = false → добавь эти переменные (нужны только для оплаты, вход работает и без них).
-
-Файл `schema.sql` — таблицы базы. Они создаются сами, но можно выполнить его вручную в D1 → Console.
+После деплоя открой `https://ТВОЙ-САЙТ.workers.dev/api/health` — там видно, что настроено.
+Переменные (Settings → Variables and Secrets): YM_WALLET, YM_SECRET (Secret), SITE_URL, DOWNLOAD_URL.
