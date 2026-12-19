@@ -3,7 +3,7 @@
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
-const PLANS = { month: { price: 100, title: "Pulpy Visual — 30 дней" }, lifetime: { price: 500, title: "Pulpy Visual — навсегда" } };
+const PLANS = { month: { price: 2, title: "Pulpy Visual — 30 дней" }, lifetime: { price: 500, title: "Pulpy Visual — навсегда" } };
 const DAY30 = 30 * 24 * 3600 * 1000;
 const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", ...h } });
 const err = (m, s = 400) => json({ error: m }, s);
