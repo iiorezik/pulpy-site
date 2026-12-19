@@ -76,23 +76,6 @@ async function handle({ request, env }) {
   try { await init(env.DB); } catch (e) { return err("Не удалось подготовить базу: " + (e && e.message || e), 500); }
   const post = request.method === "POST";
 
-  // --- лицензия: сюда стучится сам игровой мод (без куки), key + hwid ---
-  if (route === "license" && post) {
-    const key = String(body.key || "").trim().toUpperCase();
-    const hwid = String(body.hwid || "").trim();
-    if (!key || !hwid || hwid.length > 128) return json({ ok: false, error: "Некорректный запрос" });
-    const u = await env.DB.prepare("SELECT * FROM users WHERE lkey=?").bind(key).first();
-    if (!u) return json({ ok: false, error: "Неверный ключ" });
-    if (!u.hwid) {
-      await env.DB.prepare("UPDATE users SET hwid=? WHERE id=?").bind(hwid, u.id).run();
-    } else if (u.hwid !== hwid) {
-      return json({ ok: false, error: "Ключ уже активирован на другом устройстве. Сбросьте привязку в личном кабинете на сайте." });
-    }
-    const status = u.lifetime ? "lifetime" : u.until > Date.now() ? "active" : "none";
-    if (status === "none") return json({ ok: false, error: "Подписка не активна. Оформи её на сайте." });
-    return json({ ok: true, status, until: u.until });
-  }
-
   // --- вебхук ЮMoney ---
   if (route === "yoomoney" && post) {
     const f = await request.formData();
@@ -116,6 +99,24 @@ async function handle({ request, env }) {
 
   if (post && !(request.headers.get("content-type") || "").includes("application/json")) return err("Неверный запрос");
   const body = post ? await request.json().catch(() => ({})) : {};
+
+  // --- лицензия: сюда стучится сам игровой мод (без куки), key + hwid ---
+  if (route === "license" && post) {
+    const key = String(body.key || "").trim().toUpperCase();
+    const hwid = String(body.hwid || "").trim();
+    if (!key || !hwid || hwid.length > 128) return json({ ok: false, error: "Некорректный запрос" });
+    const u = await env.DB.prepare("SELECT * FROM users WHERE lkey=?").bind(key).first();
+    if (!u) return json({ ok: false, error: "Неверный ключ" });
+    if (!u.hwid) {
+      await env.DB.prepare("UPDATE users SET hwid=? WHERE id=?").bind(hwid, u.id).run();
+    } else if (u.hwid !== hwid) {
+      return json({ ok: false, error: "Ключ уже активирован на другом устройстве. Сбросьте привязку в личном кабинете на сайте." });
+    }
+    const status = u.lifetime ? "lifetime" : u.until > Date.now() ? "active" : "none";
+    if (status === "none") return json({ ok: false, error: "Подписка не активна. Оформи её на сайте." });
+    return json({ ok: true, status, until: u.until });
+  }
+
 
   if (route === "register" && post) {
     const name = String(body.name || ""), email = String(body.email || ""), pass = String(body.password || "");
