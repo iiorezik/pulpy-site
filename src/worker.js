@@ -12,11 +12,21 @@ let ready = false;
 async function init(db) {
   if (ready) return;
   await db.batch([
-    db.prepare("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE NOT NULL,email TEXT NOT NULL,pass TEXT NOT NULL,until INTEGER DEFAULT 0,lifetime INTEGER DEFAULT 0,created INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE NOT NULL,email TEXT NOT NULL,pass TEXT NOT NULL,until INTEGER DEFAULT 0,lifetime INTEGER DEFAULT 0,created INTEGER,lkey TEXT,hwid TEXT)"),
     db.prepare("CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER NOT NULL,exp INTEGER NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid INTEGER NOT NULL,plan TEXT NOT NULL,price INTEGER NOT NULL,status TEXT DEFAULT 'new',op TEXT,created INTEGER)")
   ]);
+  // Для базы, созданной до появления лицензий: добавляем колонки, если их ещё нет.
+  for (const sql of ["ALTER TABLE users ADD COLUMN lkey TEXT", "ALTER TABLE users ADD COLUMN hwid TEXT"]) {
+    try { await db.prepare(sql).run(); } catch (e) { /* колонка уже есть */ }
+  }
+  try { await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_lkey ON users(lkey)").run(); } catch (e) {}
   ready = true;
+}
+
+function genKey() {
+  const g = () => hex(crypto.getRandomValues(new Uint8Array(3))).toUpperCase();
+  return `PULPY-${g()}-${g()}-${g()}`;
 }
 async function hashPass(pass, saltHex) {
   const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
@@ -37,7 +47,7 @@ async function newSession(env, uid) {
   return `pv_sess=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${DAY30 / 1000}`;
 }
 const pubUser = u => ({
-  name: u.name, email: u.email,
+  name: u.name, email: u.email, key: u.lkey, hwid: !!u.hwid,
   sub: { status: u.lifetime ? "lifetime" : u.until > Date.now() ? "active" : "none", until: u.until }
 });
 
@@ -65,6 +75,23 @@ async function handle({ request, env }) {
   if (!env.DB) return err("База данных D1 не привязана: в настройках проекта добавь D1 с именем переменной DB и сделай новый деплой", 500);
   try { await init(env.DB); } catch (e) { return err("Не удалось подготовить базу: " + (e && e.message || e), 500); }
   const post = request.method === "POST";
+
+  // --- лицензия: сюда стучится сам игровой мод (без куки), key + hwid ---
+  if (route === "license" && post) {
+    const key = String(body.key || "").trim().toUpperCase();
+    const hwid = String(body.hwid || "").trim();
+    if (!key || !hwid || hwid.length > 128) return json({ ok: false, error: "Некорректный запрос" });
+    const u = await env.DB.prepare("SELECT * FROM users WHERE lkey=?").bind(key).first();
+    if (!u) return json({ ok: false, error: "Неверный ключ" });
+    if (!u.hwid) {
+      await env.DB.prepare("UPDATE users SET hwid=? WHERE id=?").bind(hwid, u.id).run();
+    } else if (u.hwid !== hwid) {
+      return json({ ok: false, error: "Ключ уже активирован на другом устройстве. Сбросьте привязку в личном кабинете на сайте." });
+    }
+    const status = u.lifetime ? "lifetime" : u.until > Date.now() ? "active" : "none";
+    if (status === "none") return json({ ok: false, error: "Подписка не активна. Оформи её на сайте." });
+    return json({ ok: true, status, until: u.until });
+  }
 
   // --- вебхук ЮMoney ---
   if (route === "yoomoney" && post) {
@@ -96,8 +123,8 @@ async function handle({ request, env }) {
     if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 100) return err("Введите корректный email");
     if (pass.length < 6 || pass.length > 100) return err("Пароль: от 6 до 100 символов");
     if (await env.DB.prepare("SELECT id FROM users WHERE name=? COLLATE NOCASE").bind(name).first()) return err("Такой ник уже занят");
-    const salt = rnd(16);
-    const res = await env.DB.prepare("INSERT INTO users(name,email,pass,created) VALUES(?,?,?,?)").bind(name, email, salt + ":" + await hashPass(pass, salt), Date.now()).run();
+    const salt = rnd(16), lkey = genKey();
+    const res = await env.DB.prepare("INSERT INTO users(name,email,pass,created,lkey) VALUES(?,?,?,?,?)").bind(name, email, salt + ":" + await hashPass(pass, salt), Date.now(), lkey).run();
     return json({ ok: true }, 200, { "set-cookie": await newSession(env, res.meta.last_row_id) });
   }
 
@@ -106,6 +133,7 @@ async function handle({ request, env }) {
     if (!u) return err("Неверный ник или пароль", 401);
     const [salt, h] = u.pass.split(":");
     if (await hashPass(String(body.password || ""), salt) !== h) return err("Неверный ник или пароль", 401);
+    if (!u.lkey) await env.DB.prepare("UPDATE users SET lkey=? WHERE id=?").bind(genKey(), u.id).run();
     return json({ ok: true }, 200, { "set-cookie": await newSession(env, u.id) });
   }
 
@@ -118,7 +146,19 @@ async function handle({ request, env }) {
   const u = await authed(env, request);
   if (!u) return err("Не авторизован", 401);
 
-  if (route === "me") return json({ user: pubUser(u) });
+  if (route === "me") {
+    let uu = u;
+    if (!uu.lkey) {
+      await env.DB.prepare("UPDATE users SET lkey=? WHERE id=? AND lkey IS NULL").bind(genKey(), uu.id).run();
+      uu = await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(uu.id).first();
+    }
+    return json({ user: pubUser(uu) });
+  }
+
+  if (route === "reset-hwid" && post) {
+    await env.DB.prepare("UPDATE users SET hwid=NULL WHERE id=?").bind(u.id).run();
+    return json({ ok: true });
+  }
 
   if (route === "order" && post) {
     const plan = PLANS[body.plan];
