@@ -155,7 +155,10 @@ input:focus{outline:none;border-color:#aaa}
 <div class="kv"><span>Ник</span><b id="cName"></b></div>
 <div class="kv"><span>Email</span><b id="cMail"></b></div>
 <div class="kv"><span>Подписка</span><b id="cSub"></b></div>
+<div class="kv"><span>Ключ мода</span><b id="cKey" style="cursor:pointer" title="Нажми, чтобы скопировать"></b></div>
+<div class="note" id="cHwid"></div>
 <button class="btn" id="cDl">Скачать мод</button>
+<button class="btn dark" id="cResetHwid">Сбросить привязку устройства</button>
 <button class="btn dark" id="cOut">Выйти</button></div></div>
 
 <div class="modal" id="mPay"><div class="box"><button class="x" data-close>×</button>
@@ -233,8 +236,15 @@ $("#aGo").onclick = async () => {
 $("#authBtn").onclick = () => {
   if (!user) return openAuth();
   $("#cName").textContent = user.name; $("#cMail").textContent = user.email; $("#cSub").textContent = subText(user);
+  $("#cKey").textContent = user.key || "—";
+  $("#cHwid").textContent = user.hwid ? "Ключ привязан к устройству. Активируй его в меню мода (Right Shift)." : "Ключ ещё не привязан. Введи его в меню мода при первом запуске.";
   $("#cDl").disabled = user.sub.status === "none";
   open("#mAcc");
+};
+$("#cKey").onclick = () => { if (user && user.key) navigator.clipboard.writeText(user.key).then(() => { $("#cKey").textContent = "Скопировано!"; setTimeout(() => $("#cKey").textContent = user.key, 1200); }); };
+$("#cResetHwid").onclick = async () => {
+  const r = await api("reset-hwid", {});
+  if (r.ok) { await refresh(); $("#cHwid").textContent = "Привязка сброшена. Введи ключ заново в меню мода."; }
 };
 $("#cDl").onclick = () => { location.href = "/api/download"; };
 $("#cOut").onclick = async () => { await api("logout", {}); user = null; $("#authBtn").textContent = "Авторизация"; closeAll(); };
